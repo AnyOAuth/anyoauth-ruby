@@ -1,0 +1,24 @@
+{
+  "target": "ruby",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "repository": "https://github.com/AnyOAuth/anyoauth-ruby",
+  "release": "https://github.com/AnyOAuth/anyoauth-ruby/releases/tag/v0.1.0",
+  "schemaSha256": "1b99cb23da24b2aa0af33d45aadf907de460185671bc29fa61402450e390d6a2",
+  "sourceCommit": "c44e7460cbebe26a6baa00bc6c4ee2f48d69e907",
+  "files": {
+    ".github/workflows/verify.yml": "515816d74ea93d80dcd09f4250b35ab7e916b43a567749c3ec59cd585b555c9a",
+    ".gitignore": "592dd9e15cfa13d25e5ef9a61c0a52cd58082668ad4eee698d23876f3de74b84",
+    "LICENSE": "67fa35b4d234954ad643a73413541b46a1ac2586b879cb7c48129ebb1a18389d",
+    "README.md": "a552d736375b61a937e6cdffa5baead990783eadcf7a82a6f6fa081e58a01dcb",
+    "anyoauth-sdk.gemspec": "a89a5a18aead145c0104ad86f3780225124c038609110b89fe003d47a61b028b",
+    "contract.json": "894ed366ac7dd975a7b9e017c0504c1969bb89fac46c2a6c931f989f44f768b8",
+    "lib/anyoauth.rb": "89e1cab99bc026436bc292603b00a9515cd90edea6c2ff7631d988c3457f6147",
+    "provenance.json": "8a14cf609aeebedf35a88fefd1b4d40dee8480f4c260d446a5977b7b473f87ec",
+    "schema.json": "894ed366ac7dd975a7b9e017c0504c1969bb89fac46c2a6c931f989f44f768b8",
+    "tests/check.mjs": "e105ce8bc32a735b79f11f7d72c818febfe6c242dd48b694140458957531e07f",
+    "tests/conformance.rb": "b2ecff164f59def34aba3b9bf2dbe387a3757733c06dd635f277b66a556bb633",
+    "tests/selftest.py": "723f8f53d0dd47d04f03e44eb349d9d766de924daea62a10b2e4bca6f6a1479e",
+    "verify.mjs": "7fba3eb1b1f5fd346f91a3e70d1c7d3b0707dc2f7ba5403d21b55767c0eacf33"
+  }
+}
