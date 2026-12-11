@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name = 'anyoauth-sdk'
-  s.version = '0.1.0'
+  s.version = '0.2.0'
   s.summary = 'AnyOAuth confidential backend SDK'
   s.authors = ['AnyOAuth contributors']
   s.license = 'MIT'

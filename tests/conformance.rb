@@ -1,5 +1,5 @@
 require_relative '../lib/anyoauth'
-methods = {"exchangeCode"=>"exchange_code","profile"=>"profile","revoke"=>"revoke","providers"=>"providers","pkceChallenge"=>"pkce_challenge","authorizationUrl"=>"authorization_url","validateCallback"=>"validate_callback","createTransaction"=>"create_transaction"}
+methods = {"createLoginSession"=>"create_login_session","loginResult"=>"login_result","exchangeCode"=>"exchange_code","profile"=>"profile","revoke"=>"revoke","providers"=>"providers","pkceChallenge"=>"pkce_challenge","authorizationUrl"=>"authorization_url","validateCallback"=>"validate_callback","createTransaction"=>"create_transaction","startLogin"=>"start_login","completeLogin"=>"complete_login","getProfile"=>"get_profile","getProviders"=>"get_providers","revokeProfileToken"=>"revoke_profile_token","createLoginAttempt"=>"create_login_attempt","createLoginURL"=>"create_login_url","validateLoginCallback"=>"validate_login_callback"}
 begin
   v = JSON.parse(STDIN.read)
   c = AnyOAuth::Client.new(v.fetch('clientId',''), v.fetch('clientSecret',''), v.fetch('baseUrl','https://api.anyoauth.com'))

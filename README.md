@@ -1,51 +1,67 @@
 # anyoauth-sdk
 
-Generated AnyOAuth ruby confidential-backend SDK, version 0.1.0. MIT licensed. Model descriptors are generated from OpenAPI and embedded in the runtime (also published in schema.json). Objects use JSON field names; optional additive response fields are preserved.
+Google and GitHub login for your app. [Quickstart](https://anyoauth.com/docs/) · [Frontend integrations](https://anyoauth.com/docs/frontend-integrations/) · [Custom integration](https://anyoauth.com/docs/custom-integration/)
 
-## Install / build
+## Install
 
-Build with `gem build anyoauth-sdk.gemspec`, then install the resulting gem. Require `anyoauth`.
+Run `gem build anyoauth-sdk.gemspec` in the current checkout, then install the resulting gem. Require `anyoauth`.
 
-From this SDK repository root:
+The new helpers are in the updated source; initial published `0.1.0` packages predate them. Registry publication and GitHub source distribution are separate steps.
 
-```sh
-ruby -c lib/anyoauth.rb
-ruby -c tests/conformance.rb
-python3 tests/selftest.py
-ruby tests/conformance.rb < input.json
+## Custom backend integration
+
+Register your exact callback and keep credentials on your backend. This SDK exposes the two manual methods; the managed router currently ships in the Node SDK.
+
+### Start login
+
+```ruby
+require "anyoauth"
+
+client = AnyOAuth::Client.new(ENV.fetch("ANYOAUTH_CLIENT_ID", "YOUR_CLIENT_ID"), ENV.fetch("ANYOAUTH_CLIENT_SECRET", "YOUR_CLIENT_SECRET"), ENV.fetch("ANYOAUTH_API_ORIGIN", "https://api.anyoauth.com"))
+
+# After this call, save loginAttempt in the browser-bound server session, persist it, then redirect to url.
+login = client.start_login({"provider" => "google", "redirectUri" => ENV.fetch("ANYOAUTH_REDIRECT_URI", "https://your-app.example/auth/callback")})
 ```
 
-The runner reads one JSON object and prints one JSON result. Example input: `{"action":"pkceChallenge","params":{"codeVerifier":"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"}}`. Tests use a local HTTP server and dummy credentials only.
+Save `loginAttempt` in the initiating browser's server session, persist it, then redirect to `url`.
 
-## Public API
+### Complete login
 
-Construct `AnyOAuth::Client.new(client_id, client_secret, base_url)`. The origin defaults to https://api.anyoauth.com. Each operation accepts a parameter hash with string keys.
+```ruby
+require "anyoauth"
 
-- `exchange_code`
-- `profile`
-- `revoke`
-- `providers`
-- `pkce_challenge`
-- `authorization_url`
-- `validate_callback`
-- `create_transaction`
+client = AnyOAuth::Client.new(ENV.fetch("ANYOAUTH_CLIENT_ID", "YOUR_CLIENT_ID"), ENV.fetch("ANYOAUTH_CLIENT_SECRET", "YOUR_CLIENT_SECRET"), ENV.fetch("ANYOAUTH_API_ORIGIN", "https://api.anyoauth.com"))
 
-Canonical parameters: exchangeCode {code, codeVerifier, redirectUri}; profile/revoke {accessToken}; pkceChallenge {codeVerifier}; authorizationUrl {provider, redirectUri, state, codeChallenge}; validateCallback {callbackUrl, redirectUri, state, expiresAt}; createTransaction {}. Revocation returns null/nil. Errors expose status, code and safe message. Default timeout is 10 seconds with no redirects or retries.
+# Inside your callback route: session is the initiating browser's server-side session.
+# pendingLogin is the loginAttempt you saved before redirecting. Reject a missing session/attempt.
+result = client.complete_login({"loginAttempt" => session["pendingLogin"]})
+```
 
-Persist the transaction in the initiating browser's server session, binding it to the exact registered callback. Construct the authorization URL locally, then navigate the browser. Validate the callback and consume the saved transaction atomically (including provider denial). Exchange once with the original verifier, retrieve profile, identify by subject rather than email, and create your application's session. Nullable profile fields are legitimate. Keep secrets on the backend; never put tokens or the verifier in URLs. Helpers do not manage session storage.
+Here `session.pendingLogin` (or its language equivalent) is the saved attempt, not a global value. Keep it for `pending`; clear it for terminal results. Only `succeeded` with `profile` creates your application's session. Use `profile.subject` as the user key, rotate your session ID, and destroy that session on logout. Names and emails may be null.
 
-Generated reproducibly by `node sdks/generate.mjs --target=ruby`; edit sdks/templates/server-dynamic.mjs rather than generated sources.
+Attempts expire in ten minutes and terminal results are one-time. On an uncertain retrieval failure, start again rather than automatically retrying. [Custom integration guide](https://anyoauth.com/docs/custom-integration/).
 
-## Standalone conformance
+## Reference and compatibility
 
-Run `node tests/check.mjs` from this package after installing/building dependencies. The shared suite exercises all eight public actions through the native runtime, schema failures, wire formats, redirects, no retries, and deadlines. Node is a test harness dependency only.
+[sdk.json](sdk.json) defines public methods, inputs, outputs and supported managed integrations. [schema.json](schema.json) contains HTTP and SDK models. Field names stay camelCase; methods use the language's normal casing. Existing SDK methods and HTTP payloads remain compatible.
+
+- `start_login`
+- `complete_login`
+- `get_profile`
+- `get_providers`
+- `revoke_profile_token`
+- `create_login_attempt`
+- `create_login_url`
+- `validate_login_callback`
+
+## Verify
+
+Run `node verify.mjs` with the native toolchain installed. Tests use local fixtures, not production credentials.
+
+License: MIT.
 
 ## Source and releases
 
 Repository: https://github.com/AnyOAuth/anyoauth-ruby
 
-GitHub prerelease: https://github.com/AnyOAuth/anyoauth-ruby/releases/tag/v0.1.0
-
-Clone this repository, then run `node verify.mjs` with the native toolchain installed to build and execute the package's conformance suite. Source is generated in the AnyOAuth monorepo; propose changes there so every language stays aligned. GitHub hosts source archives and checksums. Package registry publication is separate.
-
-This initial source release has full advertised-method conformance coverage. Runtime line/branch coverage for the whole language matrix remains a separate release gate; see https://anyoauth.com/docs/libraries/.
+Initial source prerelease: https://github.com/AnyOAuth/anyoauth-ruby/releases/tag/v0.2.0. See the installation section for availability of the new API. Source is generated in the AnyOAuth monorepo; propose changes there so every language stays aligned. Registry publication and GitHub distribution are separate release steps.
